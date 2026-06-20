@@ -37,10 +37,27 @@ def main() -> None:
             "fans": 50000,
         },
     }
-    result = normalize([good, bad], sidecar_queries=[])
+    bait = {
+        "video_id": "3",
+        "text": "Follow me for free AI tips daily. Comment BUILD and I'll send the guide.",
+        "webVideoUrl": "https://www.tiktok.com/@bait/video/3",
+        "commentCount": 120,
+        "diggCount": 9000,
+        "playCount": 250000,
+        "shareCount": 400,
+        "input": "ai startup",
+        "authorMeta": {
+            "name": "baitbuilder",
+            "nickName": "Bait Builder",
+            "signature": "AI startup ideas every day",
+            "fans": 180000,
+        },
+    }
+    result = normalize([good, bad, bait], sidecar_queries=[])
     videos = {video["id"]: video for video in result["videos"]}
     assert videos["1"]["analysis"]["actionType"] == "engage_now"
     assert videos["2"]["analysis"]["actionType"] == "discard"
+    assert videos["3"]["analysis"]["actionType"] == "discard"
 
 
 if __name__ == "__main__":

@@ -27,6 +27,12 @@ HARD_PROMO_RE = re.compile(
     r"\b(dm me|book a call|book a demo|link in bio|free trial|use my code|telegram|whatsapp)\b",
     re.IGNORECASE,
 )
+ENGAGEMENT_BAIT_RE = re.compile(
+    r"\b(follow me|follow for more|comment [\"']?[a-z0-9 _-]+[\"']?( below)? and i'?ll send|"
+    r"comment [\"']?[a-z0-9 _-]+[\"']? below|drop [a-z0-9 _-]+ in the comments|"
+    r"who wants it\??|vote on (my|the) story|tag me|tag a friend|advise you for free)\b",
+    re.IGNORECASE,
+)
 PROMO_RE = re.compile(
     r"\b(comment [\"']?[a-z0-9 _-]+[\"']? and i'?ll send|launching|launched|join my|join us|waitlist|free doc|free guide|template in bio|download the guide)\b",
     re.IGNORECASE,
@@ -236,15 +242,20 @@ def classify_surface(
     business_surface: bool,
     root_operator_signal: bool,
     hard_promo: bool,
+    engagement_bait: bool,
     ai_slop: bool,
     off_topic_startup: bool,
 ) -> str:
-    if not substantive_text or not business_surface or ai_slop or off_topic_startup:
+    if (
+        not substantive_text
+        or not business_surface
+        or ai_slop
+        or off_topic_startup
+        or ((hard_promo or engagement_bait) and not root_operator_signal)
+    ):
         return "discard"
     if root_operator_signal:
         return "direct_buyer"
-    if hard_promo and not root_operator_signal:
-        return "visibility_leverage"
     return "visibility_leverage"
 
 
@@ -271,6 +282,8 @@ def failure_mode(flags: dict) -> str:
         return "off_topic_keyword_collision"
     if flags["isAiSlopLikely"]:
         return "ai_slop_or_hot_take"
+    if flags["isEngagementBaitLikely"] or flags["isHardPromotional"]:
+        return "engagement_bait_or_hard_self_promo"
     if not flags["businessSurface"]:
         return "not_a_business_surface"
     if flags["isHardPromotional"] and not flags["audienceBacked"]:
@@ -290,6 +303,7 @@ def normalize_item(item: dict, sidecar_queries: list[str]) -> dict:
     pain_signal = bool(PAIN_RE.search(text))
     strategic_signal = bool(STRATEGIC_RE.search(text))
     hard_promo = bool(HARD_PROMO_RE.search(text))
+    engagement_bait = bool(ENGAGEMENT_BAIT_RE.search(text))
     promo = bool(PROMO_RE.search(text))
     ai_slop = bool(AI_SLOP_RE.search(text)) or text.count("#") >= 8
     off_topic_startup = bool(OFF_TOPIC_STARTUP_RE.search(text))
@@ -315,6 +329,7 @@ def normalize_item(item: dict, sidecar_queries: list[str]) -> dict:
         business_surface=business_surface,
         root_operator_signal=root_operator_signal,
         hard_promo=hard_promo,
+        engagement_bait=engagement_bait,
         ai_slop=ai_slop,
         off_topic_startup=off_topic_startup,
     )
@@ -339,6 +354,7 @@ def normalize_item(item: dict, sidecar_queries: list[str]) -> dict:
             "strategicSignal": strategic_signal,
             "isPromotional": promo,
             "isHardPromotional": hard_promo,
+            "isEngagementBaitLikely": engagement_bait,
             "isAiSlopLikely": ai_slop,
             "offTopicStartup": off_topic_startup,
             "businessSurface": business_surface,
@@ -352,6 +368,8 @@ def normalize_item(item: dict, sidecar_queries: list[str]) -> dict:
                 {
                     "offTopicStartup": off_topic_startup,
                     "isAiSlopLikely": ai_slop,
+                    "isEngagementBaitLikely": engagement_bait,
+                    "isHardPromotional": hard_promo,
                     "businessSurface": business_surface,
                     "isHardPromotional": hard_promo,
                     "audienceBacked": audience_backed,
