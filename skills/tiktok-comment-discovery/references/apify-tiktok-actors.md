@@ -101,7 +101,53 @@ apify datasets get-items <datasetId> > comments.json
 python3 scripts/normalize_apify_comment_results.py --input comments.json
 ```
 
-## Seed Discovery Fallback
+## Visibility Surface Or Seed Discovery
+
+### 2. Hashtag-Led Video Discovery
+
+Actor:
+
+```text
+clockworks/tiktok-hashtag-scraper
+```
+
+Purpose:
+
+- discover recent videos around a hashtag
+- return post-level visibility-leverage surfaces without forcing a comment pass
+
+Verify schema:
+
+```bash
+apify actors info clockworks/tiktok-hashtag-scraper --input
+```
+
+Key input fields observed live:
+
+- `hashtags`
+- `resultsPerPage`
+
+Observed live output shape:
+
+- `webVideoUrl`
+- `text`
+- `createTimeISO`
+- `commentCount`
+- `diggCount`
+- `playCount`
+- `shareCount`
+- `authorMeta.*`
+- `searchHashtag.name`
+
+Typical call flow:
+
+```bash
+apify call clockworks/tiktok-hashtag-scraper --input-file input.json --silent --json
+apify datasets get-items <datasetId> > videos.json
+python3 scripts/normalize_apify_search_results.py --input videos.json
+```
+
+## Query Discovery Fallback
 
 ### 2. Video Search For New Seeds
 
@@ -144,19 +190,18 @@ Seed-search default:
 
 Notes from the live checks:
 
-- This actor is useful for finding creators and videos, not for finding the
-  strongest signal directly.
-- The returned videos are often creator content, clips, or advice. The real
-  audience signal is usually in the comments.
-- Use this actor only to seed the next comment scrape.
+- This actor is useful for finding creators and videos.
+- For `direct_buyer`, it is usually seed discovery before a comment scrape.
+- For `visibility_leverage`, a strong root post can be a final surface after
+  post-level normalization.
 
 ## Search Strategy Implications
 
 - Profile-led comment collection should be the default.
 - Video-led comment collection is best when a specific TikTok already looks
   promising.
-- Query-led video search is a fallback for seed discovery, not the primary
-  discovery layer.
-- Comments matter more than captions for this motion.
+- Query-led video search is a fallback for seed discovery in `direct_buyer`
+  work, but a valid final surface in `visibility_leverage` work.
+- Comments still matter more than captions for buyer-intent mining.
 - Generic praise should not outrank first-person questions or recommendation
   asks.

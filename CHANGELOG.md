@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 - 2026-06-20
+
+- Added a post-level TikTok search and hashtag normalizer so
+  `visibility_leverage` runs can keep strong videos without forcing a comments
+  pass first.
+- Updated the skill, README, and actor notes to treat hashtag-led and
+  query-led videos as valid final surfaces for audience-leverage work.
+
 ## 0.1.2 - 2026-06-20
 
 - Fixed the `engage_now` gate so videos below the minimum external

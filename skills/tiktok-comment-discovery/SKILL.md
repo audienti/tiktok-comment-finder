@@ -81,16 +81,20 @@ alone.
 - The top-level question is not `is this a relevant creator`. The top-level
   question is `is this comment predictive that this person or audience would
   care about what we sell`.
-- On TikTok, the creator post is often the bait and the comments are the
-  intent layer. Default to comment-first analysis.
+- On TikTok, the creator post is often the visibility surface and the comments
+  are often the intent layer. Default to comment-first analysis for
+  `direct_buyer`, but let the root post qualify on its own for
+  `visibility_leverage` when the surface is strong.
 - Prefer profile-led or video-led comment collection over open keyword search.
-- Use keyword-led video search mainly to discover new seed creators or seed
-  videos, not as the primary signal source.
+- Use hashtag-led or query-led video search to refresh seeds, or as a final
+  surface when the goal is `visibility_leverage` and the root post itself is
+  good enough to engage.
 - When the strategy is `visibility_leverage`, prefer
   seeded named competitors, creators, consultants, communities, or partners
   before widening into query-led discovery.
-- Treat query-led search as seed discovery only. Never present it as final
-  signal without a second pass on comments.
+- Treat query-led or hashtag-led search as seed discovery for `direct_buyer`
+  lanes. For `visibility_leverage`, a strong root post can be a final surface
+  even before comment deepening.
 - Search for first-person pain, recommendation asks, tool questions, workflow
   friction, confusion, and aspiration gaps, not just category keywords.
 - Separate `creator fit` from `commenter fit`. The creator can be low direct
@@ -105,8 +109,8 @@ alone.
   chatter should not outrank substantive comments.
 - Suppress threads with fewer than three external substantive comments or zero
   actionable comments after filtering.
-- Always report the real seed shape used: profile-led, video-led, or
-  query-led.
+- Always report the real seed shape used: profile-led, video-led, hashtag-led,
+  or query-led.
 - If an ICP is provided, use it as a scoring prior, not a hard gate.
 - Report whether each kept hit is `net new`, `repeat from known-good cluster`,
   or `already engaged in this cluster`.
@@ -198,7 +202,8 @@ alone.
    - niche vendors whose audiences likely ask tool questions
    - adjacent communities or category educators
    - Use video-led seeds when the user already has specific TikTok URLs.
-   - Use query-led video search only when strong seed creators are missing.
+   - Use query-led video search only when strong seed creators are missing, or
+     when the motion is explicit post-level `visibility_leverage`.
 
 5. Choose the collection shape.
    - Profile-led defaults:
@@ -214,17 +219,23 @@ alone.
    - `postURLs=[...]`
    - `commentsPerPost=20` to `100`
    - `maxRepliesPerComment=0` to `5`
-   - Query-led seed discovery defaults:
+   - Hashtag-led visibility defaults:
+   - actor: `clockworks/tiktok-hashtag-scraper`
+   - `hashtags=[...]`
+   - `resultsPerPage=5` to `30`
+   - normalize with
+     `python3 scripts/normalize_apify_search_results.py --input <dataset.json>`
+   - Query-led discovery or visibility defaults:
    - actor: `powerai/tiktok-videos-search-scraper`
    - `keywords=<query>`
    - `maxResults=20` to `40`
    - `publish_time=30`
    - `sort_type=3`
    - `region="US"` when geography matters
-   - After query-led seeding, shortlist the best videos and rerun comments
+   - For `direct_buyer`, shortlist the best videos and rerun comments
      collection on those videos.
-   - Do not ship query-led search output directly as findings. It is only a
-     seed refresh surface.
+   - For `visibility_leverage`, a strong query-led video can be returned
+     directly after post-level normalization.
 
 6. Run the Actor.
    - Fetch schema and confirm any field changes against
@@ -238,6 +249,7 @@ alone.
      `apify actors info clockworks/tiktok-comments-scraper --input`
      to confirm the primary schema
    - save the actor input JSON to a local file
+   - For comment-led runs:
    - run
      `apify call clockworks/tiktok-comments-scraper --input-file <input.json> --silent --json`
    - inspect the returned run metadata and fetch items with
@@ -245,9 +257,11 @@ alone.
    - save dataset items to a local JSON file
    - run
      `python3 scripts/normalize_apify_comment_results.py --input <dataset.json> --min-external-substantive-comments 3`
-   - If query-led seeding is needed, verify
-     `powerai/tiktok-videos-search-scraper` first, then use it only to find
-     seed videos or creators.
+   - For hashtag-led or query-led post runs:
+   - verify the actor schema
+   - fetch items
+   - run
+     `python3 scripts/normalize_apify_search_results.py --input <dataset.json>`
    - If neither path exists, say that live TikTok scraping is blocked and stop
      instead of pretending the run happened.
 
