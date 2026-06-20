@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 - 2026-06-20
+
+- Fixed the `engage_now` gate so videos below the minimum external
+  substantive-comment threshold no longer slip through as false positives.
+- Added a tiny threshold-gate self-check for the TikTok normalizer.
+
 ## 0.1.1 - 2026-06-20
 
 - Renamed the user-facing plugin surface to TikTok Signal Finder.

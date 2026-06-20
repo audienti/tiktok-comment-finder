@@ -352,7 +352,11 @@ def choose_video_action(
     external_substantive_comment_count: int,
     min_external_substantive_comments: int,
 ) -> str:
-    if commercial_path == "discard" or kept_comment_count == 0:
+    if (
+        commercial_path == "discard"
+        or kept_comment_count == 0
+        or external_substantive_comment_count < min_external_substantive_comments
+    ):
         return "discard"
     return "engage_now"
 

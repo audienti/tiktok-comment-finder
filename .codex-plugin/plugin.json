@@ -1,6 +1,6 @@
 {
   "name": "tiktok-comment-finder",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Turn an offer into TikTok signal discovery with creator-led and video-led retrieval, ranked goodput, and thread-aware reply angles.",
   "author": {
     "name": "William Flanagan",
